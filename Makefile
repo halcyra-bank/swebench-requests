@@ -1,25 +1,26 @@
 .PHONY: docs
 init:
-	python -m pip install -r requirements-dev.txt
+	pip install -e .[socks]
+	pip install -r requirements-dev.txt
 test:
-	python -m pytest tests
-
+	# This runs all of the tests, on both Python 2 and Python 3.
+	tox -p
 ci:
-	python -m pytest tests --junitxml=report.xml
+	pytest tests --junitxml=report.xml
 
 test-readme:
 	python setup.py check --restructuredtext --strict && ([ $$? -eq 0 ] && echo "README.rst and HISTORY.rst ok") || echo "Invalid markup in README.rst or HISTORY.rst!"
 
+flake8:
+	flake8 --ignore=E501,F401,E128,E402,E731,F821 requests
+
 coverage:
-	python -m pytest --cov-config .coveragerc --verbose --cov-report term --cov-report xml --cov=src/requests tests
+	pytest --cov-config .coveragerc --verbose --cov-report term --cov-report xml --cov=requests tests
 
-.publishenv:
-	python -m venv .publishenv
-	.publishenv/bin/pip install 'twine>=1.5.0' build
-
-publish: .publishenv
-	.publishenv/bin/python -m build
-	.publishenv/bin/python -m twine upload --skip-existing dist/*
+publish:
+	pip install 'twine>=1.5.0'
+	python setup.py sdist bdist_wheel
+	twine upload dist/*
 	rm -fr build dist .egg requests.egg-info
 
 docs:
