@@ -19,14 +19,13 @@ the simplest kind, and Requests supports it straight out of the box.
 Making requests with HTTP Basic Auth is very simple::
 
     >>> from requests.auth import HTTPBasicAuth
-    >>> basic = HTTPBasicAuth('user', 'pass')
-    >>> requests.get('https://httpbin.org/basic-auth/user/pass', auth=basic)
+    >>> requests.get('https://api.github.com/user', auth=HTTPBasicAuth('user', 'pass'))
     <Response [200]>
 
 In fact, HTTP Basic Auth is so common that Requests provides a handy shorthand
 for using it::
 
-    >>> requests.get('https://httpbin.org/basic-auth/user/pass', auth=('user', 'pass'))
+    >>> requests.get('https://api.github.com/user', auth=('user', 'pass'))
     <Response [200]>
 
 Providing the credentials in a tuple like this is exactly the same as the
@@ -44,16 +43,6 @@ set with `headers=`.
 If credentials for the hostname are found, the request is sent with HTTP Basic
 Auth.
 
-Requests will search for the netrc file at `~/.netrc`, `~/_netrc`, or at the path
-specified by the `NETRC` environment variable. `~` denotes the user's home
-directory, which is `$HOME` on Unix based systems and `%USERPROFILE%` on Windows.
-
-Usage of netrc file can be disabled by setting `trust_env` to `False` in the
-Requests session::
-
-    >>> s = requests.Session()
-    >>> s.trust_env = False
-    >>> s.get('https://httpbin.org/basic-auth/user/pass')
 
 Digest Authentication
 ---------------------

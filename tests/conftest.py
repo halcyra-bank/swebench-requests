@@ -1,34 +1,28 @@
+# -*- coding: utf-8 -*-
+
 try:
-    from http.server import HTTPServer, SimpleHTTPRequestHandler
+    from http.server import HTTPServer
+    from http.server import SimpleHTTPRequestHandler
 except ImportError:
     from BaseHTTPServer import HTTPServer
-    from SimpleHTTPServer import SimpleHTTPRequestHandler
+    from SimpleHTTPServer import SimpleHTTPRequestHandler 
 
 import ssl
+import tempfile
 import threading
 
 import pytest
-
 from requests.compat import urljoin
 
 
 def prepare_url(value):
     # Issue #1483: Make sure the URL always has a trailing slash
-    httpbin_url = value.url.rstrip("/") + "/"
+    httpbin_url = value.url.rstrip('/') + '/'
 
     def inner(*suffix):
-        return urljoin(httpbin_url, "/".join(suffix))
+        return urljoin(httpbin_url, '/'.join(suffix))
 
     return inner
-
-
-@pytest.fixture(autouse=True)
-def clean_proxy_environ(monkeypatch):
-    """Remove proxy related environment variables for every test."""
-    proxy_vars = ("http_proxy", "https_proxy", "no_proxy", "ftp_proxy", "all_proxy")
-    for var in proxy_vars:
-        monkeypatch.delenv(var, raising=False)
-        monkeypatch.delenv(var.upper(), raising=False)
 
 
 @pytest.fixture
@@ -50,7 +44,7 @@ def nosan_server(tmp_path_factory):
     tmpdir = tmp_path_factory.mktemp("certs")
     ca = trustme.CA()
     # only commonName, no subjectAltName
-    server_cert = ca.issue_cert(common_name="localhost")
+    server_cert = ca.issue_cert(common_name=u"localhost")
     ca_bundle = str(tmpdir / "ca.pem")
     ca.cert_pem.write_to_path(ca_bundle)
 
