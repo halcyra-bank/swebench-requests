@@ -11,8 +11,7 @@ requests (cookies, auth, proxies).
 import os
 from collections import Mapping
 from datetime import datetime
-
-from .compat import cookielib, OrderedDict, urljoin, urlparse, urlunparse
+from .compat import cookielib, OrderedDict, urljoin, urlparse, urlunparse, builtin_str
 from .cookies import cookiejar_from_dict, extract_cookies_to_jar, RequestsCookieJar
 from .models import Request, PreparedRequest
 from .hooks import default_hooks, dispatch_hook
@@ -311,7 +310,7 @@ class Session(SessionRedirectMixin):
         """
         # Create the Request.
         req = Request(
-            method = method.upper(),
+            method = builtin_str(method).upper(),
             url = url,
             headers = headers,
             files = files,
